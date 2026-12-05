@@ -1,0 +1,34 @@
+# Private planning, scratch, and personal analysis docs (never pushed)
+planning_docs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.ipynb_checkpoints/
+
+# MATLAB
+*.asv
+*.m~
+*.autosave
+*.mat
+*.mex*
+
+# LaTeX / Documents
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
