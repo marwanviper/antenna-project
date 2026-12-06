@@ -55,7 +55,10 @@ whose effective virtual element positions form the spatial convolution (Minkowsk
 \end{equation}
 From an antenna-theory standpoint, the composite two-way virtual array factor equals the product of the transmit and receive array factors:
 \begin{equation}
-AF_{\text{virt}}(\theta) = AF_{\text{tx}}(\theta)\cdot AF_{\text{rx}}(\theta) = \sum_{m=0}^{M_t-1}\sum_{n=0}^{M_r-1} w_{t,m}w_{r,n}\,e^{j k_0 (p_{\text{tx},m}+p_{\text{rx},n})\sin\theta}.
+\begin{aligned}
+AF_{\text{virt}}(\theta) &= AF_{\text{tx}}(\theta)\cdot AF_{\text{rx}}(\theta) \\
+&= \sum_{m=0}^{M_t-1}\sum_{n=0}^{M_r-1} w_{t,m}w_{r,n}\,e^{j k_0 (p_{\text{tx},m}+p_{\text{rx},n})\sin\theta}.
+\end{aligned}
 \end{equation}
 Choosing $M_t = 3$ transmitters at $d_t = 2\lambda$ ($4\cdot\lambda/2$) and $M_r = 4$ receivers at $d_r = 0.5\lambda$ uses only $3 + 4 = 7$ physical antennas to synthesize a contiguous 12-element virtual ULA ($L_v = 5.5\lambda \approx 21.4\text{ mm}$ at 77~GHz). Crucially, although $d_t = 2\lambda$ introduces grating lobes in $AF_{\text{tx}}(\theta)$ at $\theta = \pm 30^\circ, \pm 90^\circ$, these coincide exactly with the pattern nulls of $AF_{\text{rx}}(\theta)$, canceling the grating lobes in the two-way pattern.
 
@@ -98,6 +101,7 @@ To position our study within the state of the art, we review six key works spann
 \centering
 \caption{Comparative Synthesis of Key Literature on 77~GHz MIMO Radar Virtual Arrays and DoA Estimation}
 \label{tab:lit_review}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llllll@{}}
 \toprule
 \textbf{Study} & \textbf{Pillar} & \textbf{Array / Aperture} & \textbf{DoA Method} & \textbf{Key Contribution} & \textbf{Primary Limitation} \\
@@ -109,7 +113,8 @@ Zheng et al. (2024) \cite{zheng2024sparse} & Sparse + DL & Sparse Virtual Array 
 Ahmed et al. (2021) \cite{ahmed2021emulation} & Neural Emul. & Small $\to$ Large Virtual & DNN Snapshots + MUSIC & Breaks physical aperture limit & Snapshot errors distort MUSIC peaks \\
 Umra et al. (2026) \cite{umra2026diffusion} & Gen. Emul. & Coarray-Compressed & Cond. Diffusion MUSIC & Direct sharp large-array spectrum & Iterative diffusion sampling latency \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table*}
 
 \section{Simulation Results and Antenna Performance Analysis}
@@ -146,6 +151,7 @@ Fig.~\ref{fig:sweep}(a) and Table~\ref{tab:sim_metrics} quantify how scaling vir
 \centering
 \caption{Simulated 77 GHz Virtual Array Performance Summary ($d = \lambda/2 = 1.95\text{ mm}$)}
 \label{tab:sim_metrics}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lccc@{}}
 \toprule
 \textbf{Configuration} & \textbf{Aperture $L_v$} & \textbf{HPBW (3 dB)} & \textbf{Peak SLL} \\
@@ -159,7 +165,8 @@ $N_v = 16$ Uniform & $29.2\text{ mm}$ & $6.3^\circ$ & $-13.2\text{ dB}$ \\
 $N_v = 16$ Chebyshev ($-30\text{ dB}$) & $29.2\text{ mm}$ & $7.9^\circ$ & $-30.0\text{ dB}$ \\
 $N_v = 16$ Hann & $29.2\text{ mm}$ & $11.0^\circ$ & $-31.5\text{ dB}$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \subsection{Failure Case (Grating Lobes) and 2D 4D-Radar Pattern}
