@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 390" width="860" height="390">
+<style>
+  text { font-family: "Segoe UI", Arial, sans-serif; fill: #1f2937; }
+  .title { font-size: 16px; font-weight: 700; }
+  .subtitle { font-size: 12px; fill: #4b5563; }
+  .label { font-size: 13px; font-weight: 600; }
+  .small { font-size: 11px; fill: #4b5563; }
+  .axis { stroke: #9ca3af; stroke-width: 1.5; stroke-dasharray: 4 4; }
+</style>
+<rect width="860" height="390" fill="#ffffff" rx="8"/>
+<text x="430" y="30" text-anchor="middle" class="title">77 GHz MIMO Radar Virtual Aperture Synthesis (3 TX × 4 RX → 12 Virtual Elements)</text>
+<text x="430" y="50" text-anchor="middle" class="subtitle">Spatial Convolution: p_virt = { p_tx,m + p_rx,n }  |  λ = 3.89 mm, λ/2 = 1.95 mm</text>
+<text x="24" y="115" class="label" fill="#dc2626">Physical TX (M_t = 3)</text>
+<text x="24" y="132" class="small">Spacing d_t = 2λ (4·λ/2)</text>
+<line x1="130" y1="110" x2="810" y2="110" class="axis"/>
+<polygon points="150.0,98 139.0,120 161.0,120" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+<text x="150.0" y="92" text-anchor="middle" class="small">TX1 (0.0λ)</text>
+<polygon points="382.72727272727275,98 371.72727272727275,120 393.72727272727275,120" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+<text x="382.72727272727275" y="92" text-anchor="middle" class="small">TX2 (2.0λ)</text>
+<polygon points="615.4545454545455,98 604.4545454545455,120 626.4545454545455,120" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+<text x="615.4545454545455" y="92" text-anchor="middle" class="small">TX3 (4.0λ)</text>
+<text x="24" y="200" class="label" fill="#2563eb">Physical RX (M_r = 4)</text>
+<text x="24" y="217" class="small">Spacing d_r = 0.5λ</text>
+<line x1="130" y1="195" x2="810" y2="195" class="axis"/>
+<rect x="141.0" y="186" width="18" height="18" rx="3" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="150.0" y="180" text-anchor="middle" class="small">RX1</text>
+<rect x="199.1818181818182" y="186" width="18" height="18" rx="3" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="208.1818181818182" y="180" text-anchor="middle" class="small">RX2</text>
+<rect x="257.3636363636364" y="186" width="18" height="18" rx="3" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="266.3636363636364" y="180" text-anchor="middle" class="small">RX3</text>
+<rect x="315.5454545454545" y="186" width="18" height="18" rx="3" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="324.5454545454545" y="180" text-anchor="middle" class="small">RX4</text>
+<line x1="140" y1="242" x2="810" y2="242" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="475" y="260" text-anchor="middle" class="small" font-weight="600">⬇  Orthogonal Waveform Separation (TDM / DDM / CDM)  ⬇</text>
+<text x="24" y="315" class="label" fill="#059669">Virtual ULA (N_v = 12)</text>
+<text x="24" y="332" class="small">Aperture L_v = 5.5λ (21.4 mm)</text>
+<line x1="130" y1="310" x2="810" y2="310" class="axis"/>
+<circle cx="150.0" cy="310" r="8.5" fill="#10b981" stroke="#064e3b" stroke-width="1.5"/>
+<text x="150.0" y="333" text-anchor="middle" class="small">v1</text>
+<circle cx="208.1818181818182" cy="310" r="8.5" fill="#10b981" stroke="#064e3b" stroke-width="1.5"/>
+<text x="208.1818181818182" y="333" text-anchor="middle" class="small">v2</text>
+<circle cx="266.3636363636364" cy="310" r="8.5" fill="#10b981" stroke="#064e3b" stroke-width="1.5"/>
+<text x="266.3636363636364" y="333" text-anchor="middle" class="small">v3</text>
+<circle cx="324.5454545454545" cy="310" r="8.5" fill="#10b981" stroke="#064e3b" stroke-width="1.5"/>
+<text x="324.5454545454545" y="333" text-anchor="middle" class="small">v4</text>
+<circle cx="382.72727272727275" cy="310" r="8.5" fill="#059669" stroke="#064e3b" stroke-width="1.5"/>
+<text x="382.72727272727275" y="333" text-anchor="middle" class="small">v5</text>
+<circle cx="440.9090909090909" cy="310" r="8.5" fill="#059669" stroke="#064e3b" stroke-width="1.5"/>
+<text x="440.9090909090909" y="333" text-anchor="middle" class="small">v6</text>
+<circle cx="499.09090909090907" cy="310" r="8.5" fill="#059669" stroke="#064e3b" stroke-width="1.5"/>
+<text x="499.09090909090907" y="333" text-anchor="middle" class="small">v7</text>
+<circle cx="557.2727272727273" cy="310" r="8.5" fill="#059669" stroke="#064e3b" stroke-width="1.5"/>
+<text x="557.2727272727273" y="333" text-anchor="middle" class="small">v8</text>
+<circle cx="615.4545454545455" cy="310" r="8.5" fill="#047857" stroke="#064e3b" stroke-width="1.5"/>
+<text x="615.4545454545455" y="333" text-anchor="middle" class="small">v9</text>
+<circle cx="673.6363636363636" cy="310" r="8.5" fill="#047857" stroke="#064e3b" stroke-width="1.5"/>
+<text x="673.6363636363636" y="333" text-anchor="middle" class="small">v10</text>
+<circle cx="731.8181818181818" cy="310" r="8.5" fill="#047857" stroke="#064e3b" stroke-width="1.5"/>
+<text x="731.8181818181818" y="333" text-anchor="middle" class="small">v11</text>
+<circle cx="790.0" cy="310" r="8.5" fill="#047857" stroke="#064e3b" stroke-width="1.5"/>
+<text x="790.0" y="333" text-anchor="middle" class="small">v12</text>
+<path d="M 140.0 296 L 140.0 288 L 334.5454545454545 288 L 334.5454545454545 296" fill="none" stroke="#10b981" stroke-width="1.5"/>
+<text x="237.27272727272725" y="283" text-anchor="middle" class="small">TX1 × RX1..4</text>
+<path d="M 372.72727272727275 296 L 372.72727272727275 288 L 567.2727272727273 288 L 567.2727272727273 296" fill="none" stroke="#059669" stroke-width="1.5"/>
+<text x="470.0" y="283" text-anchor="middle" class="small">TX2 × RX1..4</text>
+<path d="M 605.4545454545455 296 L 605.4545454545455 288 L 800.0 288 L 800.0 296" fill="none" stroke="#047857" stroke-width="1.5"/>
+<text x="702.7272727272727" y="283" text-anchor="middle" class="small">TX3 × RX1..4</text>
+<text x="475" y="366" text-anchor="middle" class="small">Only 7 physical antennas (3 TX + 4 RX) achieve the angular resolution of a 12-element physical phased array.</text>
+</svg>
