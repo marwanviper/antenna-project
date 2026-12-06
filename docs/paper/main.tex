@@ -1,0 +1,191 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\graphicspath{{../../figures/}{../../figures/hardware/}}
+
+\title{77 GHz Automotive MIMO Radar Antenna Arrays: Virtual Aperture Synthesis, Radiation Pattern Analysis, and Modern DoA Estimation}
+
+\author{
+\IEEEauthorblockN{77 GHz Automotive MIMO Radar Project}
+\IEEEauthorblockA{Virtual Aperture Synthesis, Radiation Pattern Analysis \& Direction-of-Arrival Estimation}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+High-resolution angular perception at 77~GHz ($\lambda \approx 3.89\text{ mm}$) is a critical enabler for Advanced Driver-Assistance Systems (ADAS) and autonomous driving. While Frequency-Modulated Continuous-Wave (FMCW) waveforms provide fine range and radial velocity measurements, a single antenna cannot resolve target angle, and scaling a physical Uniform Linear Array (ULA) to achieve $\sim 1^\circ$ angular resolution requires roughly 100 RF chains---prohibitive in cost, power, and vehicle packaging. This paper presents an antenna-centric review and analytical simulation study of colocated Multiple-Input Multiple-Output (MIMO) radar arrays. We formulate two-way virtual aperture synthesis ($M_t \times M_r$ virtual elements from $M_t + M_r$ physical antennas), verify transmit grating-lobe cancellation via two-way pattern multiplication, quantify aperture-scaling and Dolph--Chebyshev amplitude-tapering trade-offs, and demonstrate spatial-aliasing failure when $d > \lambda/2$. Furthermore, we benchmark classical Bartlett/FFT beamforming against Capon/MVDR and MUSIC for separating closely spaced vehicles and synthesize recent literature spanning 4D imaging radar, failure-resilient single-snapshot sparse arrays, and conditional-diffusion large-array emulation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+77 GHz automotive radar, MIMO radar antenna array, virtual aperture, radiation pattern, Dolph--Chebyshev tapering, grating lobes, Direction of Arrival (DoA), MUSIC, array emulation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Millimeter-wave (mmWave) radar operating in the 76--81~GHz automotive band is indispensable for autonomous driving perception because it maintains reliable detection through dense fog, heavy rain, snow, and low-visibility nighttime conditions where optical cameras and LiDAR degrade \cite{fan2024survey, han2024survey}. Using Frequency-Modulated Continuous-Wave (FMCW) chirps, an automotive radar directly extracts target range from the mixer beat frequency ($\Delta R = c / 2B$) and radial velocity from chirp-to-chirp Doppler phase progression \cite{kurtoglu2025fmcw}.
+
+However, a single omnidirectional antenna is blind to direction: any target lying on a constant-range ring produces an identical echo. Resolving adjacent highway lanes---for example, two vehicles separated by $3.5\text{ m}$ at $50\text{ m}$ range ($\Delta\theta = \arctan(3.5/50) \approx 4.0^\circ$), or at $200\text{ m}$ range ($\Delta\theta \approx 1.0^\circ$)---requires an antenna array with a sufficiently large electrical aperture $L/\lambda$. Under the Rayleigh criterion, the half-power beamwidth (HPBW) of a half-wavelength-spaced ($d = \lambda/2$) $N$-element ULA is approximately
+\begin{equation}
+\Delta\theta_{3\text{ dB}} \approx \frac{\lambda}{(N-1)d\cos\theta} \approx \frac{102^\circ}{N}.
+\end{equation}
+A compact 4-element physical receive array yields $\Delta\theta \approx 26^\circ$, merging closely spaced vehicles into a single unresolved target. Achieving $1^\circ$ resolution with a conventional physical ULA requires $N \approx 100$ elements ($L \approx 19.5\text{ cm}$), exploding RF front-end cost, power dissipation, and mutual coupling.
+
+Colocated MIMO radar overcomes this physical bottleneck by transmitting mutually orthogonal waveforms across $M_t$ transmit (TX) antennas and demultiplexing echoes at $M_r$ receive (RX) antennas to synthesize a virtual aperture of up to $M_t \times M_r$ elements \cite{sun2020mimo}. The remainder of this paper examines MIMO antenna theory and real-world 77~GHz hardware (Section~II), Direction-of-Arrival (DoA) signal models (Section~III), a structured literature review of classical to generative array-emulation methods (Section~IV), MATLAB/Python simulation results (Section~V), and conclusions (Section~VI).
+
+\section{MIMO Radar Antenna Theory and 77 GHz Hardware}
+
+\subsection{Communications MIMO vs. Colocated MIMO Radar}
+Although both wireless communications MIMO (5G/Wi-Fi) and MIMO radar employ multiple TX and RX antennas, their physical roles differ fundamentally. Communications MIMO exploits rich multipath scattering to maximize Shannon channel capacity via spatial multiplexing and diversity. Conversely, colocated MIMO radar operates over predominantly line-of-sight specular reflections and exploits \emph{waveform orthogonality}---via Time-Division (TDM), Doppler-Division (DDM), or Code-Division Multiplexing (CDM)---to synthesize an enlarged virtual antenna array and maximize angular resolution and spatial degrees of freedom \cite{sun2020mimo, han2024survey}.
+
+\subsection{Virtual Aperture Synthesis and Two-Way Pattern Multiplication}
+Consider a linear colocated MIMO array with physical TX positions $\{p_{\text{tx},m}\}_{m=0}^{M_t-1}$ and RX positions $\{p_{\text{rx},n}\}_{n=0}^{M_r-1}$. For a far-field target at azimuth $\theta$ with wavenumber $k_0 = 2\pi/\lambda$, the TX and RX steering vectors are $[\mathbf{a}_t(\theta)]_m = e^{j k_0 p_{\text{tx},m}\sin\theta}$ and $[\mathbf{a}_r(\theta)]_n = e^{j k_0 p_{\text{rx},n}\sin\theta}$. After orthogonal matched filtering and vectorization, the virtual steering vector is the Kronecker product
+\begin{equation}
+\mathbf{a}_v(\theta) = \mathbf{a}_t(\theta) \otimes \mathbf{a}_r(\theta) \in \mathbb{C}^{M_t M_r \times 1},
+\end{equation}
+whose effective virtual element positions form the spatial convolution (Minkowski sum) of the physical TX and RX layouts:
+\begin{equation}
+\mathcal{P}_{\text{virt}} = \left\{\, p_{\text{tx},m} + p_{\text{rx},n} \;\middle|\; 0 \le m < M_t,\; 0 \le n < M_r \,\right\}.
+\end{equation}
+From an antenna-theory standpoint, the composite two-way virtual array factor equals the product of the transmit and receive array factors:
+\begin{equation}
+AF_{\text{virt}}(\theta) = AF_{\text{tx}}(\theta)\cdot AF_{\text{rx}}(\theta) = \sum_{m=0}^{M_t-1}\sum_{n=0}^{M_r-1} w_{t,m}w_{r,n}\,e^{j k_0 (p_{\text{tx},m}+p_{\text{rx},n})\sin\theta}.
+\end{equation}
+Choosing $M_t = 3$ transmitters at $d_t = 2\lambda$ ($4\cdot\lambda/2$) and $M_r = 4$ receivers at $d_r = 0.5\lambda$ uses only $3 + 4 = 7$ physical antennas to synthesize a contiguous 12-element virtual ULA ($L_v = 5.5\lambda \approx 21.4\text{ mm}$ at 77~GHz). Crucially, although $d_t = 2\lambda$ introduces grating lobes in $AF_{\text{tx}}(\theta)$ at $\theta = \pm 30^\circ, \pm 90^\circ$, these coincide exactly with the pattern nulls of $AF_{\text{rx}}(\theta)$, canceling the grating lobes in the two-way pattern.
+
+\subsection{Real-World 77 GHz Automotive MIMO Radar Antennas}
+Commercial 77~GHz automotive radars typically fabricate series-fed microstrip patch columns on ultra-low-loss PTFE/ceramic laminates (e.g., Rogers RO3003, $\epsilon_r \approx 3.0$) housed behind half-wavelength-matched dielectric radomes \cite{han2024survey}. Fig.~\ref{fig:hardware} illustrates two representative Texas Instruments 77~GHz hardware platforms: a single-chip 3-TX $\times$ 4-RX corner radar module (\texttt{xWR1843BOOST} \cite{ti_swru546}) and a four-chip cascaded 12-TX $\times$ 16-RX 4D imaging radar board (\texttt{MMWCAS-RF-EVM} \cite{ti_swru553}) synthesizing 192 virtual channels (86 non-overlapping azimuth elements plus elevation channels). Higher-end 4D imaging radars (e.g., 48-TX $\times$ 48-RX architectures) adopt Substrate Integrated Waveguide (SIW) or metallized 3D slotted waveguides to mitigate microstrip insertion loss at 77~GHz. Beyond automotive ADAS, compact MIMO radar arrays serve UAV sense-and-avoid, contactless medical vital-sign monitoring, industrial AGVs, and counter-UAS defense sensing.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.44\columnwidth]{ti_awr1843_3tx4rx_77ghz_module.png}\hfill
+\includegraphics[width=0.53\columnwidth]{ti_mmwcas_12tx16rx_77ghz_pcb.png}
+\caption{Real-world 77~GHz automotive MIMO radar antenna hardware: (left) single-chip 3-TX $\times$ 4-RX module with etched series-fed microstrip patch array on Rogers substrate \cite{ti_swru546}; (right) four-MMIC cascaded 12-TX $\times$ 16-RX 4D imaging radar PCB synthesizing 192 virtual channels with staggered azimuth and elevation patch arrays \cite{ti_swru553}.}
+\label{fig:hardware}
+\end{figure}
+
+\section{Direction-of-Arrival (DoA) Signal Model}
+For $K$ far-field narrowband targets at azimuths $\boldsymbol{\theta} = [\theta_1, \dots, \theta_K]^T$, the $N_v \times 1$ virtual array snapshot at discrete index $t = 1, \dots, T$ is \cite{salama2025doa}
+\begin{equation}
+\mathbf{x}_v(t) = \mathbf{A}_v(\boldsymbol{\theta})\mathbf{s}(t) + \mathbf{n}_v(t), \quad \mathbf{R}_{xx} = \mathbb{E}[\mathbf{x}_v(t)\mathbf{x}_v^H(t)],
+\end{equation}
+where $\mathbf{A}_v(\boldsymbol{\theta}) = [\mathbf{a}_v(\theta_1),\dots,\mathbf{a}_v(\theta_K)]$. Three primary estimation paradigms are evaluated in our simulations:
+\begin{itemize}
+\item \textbf{Bartlett / Spatial FFT:} $P_{\text{Bart}}(\theta) = \mathbf{a}_v^H(\theta)\hat{\mathbf{R}}_{xx}\mathbf{a}_v(\theta)/N_v$. Fast and single-snapshot capable, but strictly Rayleigh-limited.
+\item \textbf{Capon / MVDR:} $P_{\text{MVDR}}(\theta) = [\mathbf{a}_v^H(\theta)\hat{\mathbf{R}}_{xx}^{-1}\mathbf{a}_v(\theta)]^{-1}$. Suppresses off-angle interference with sharper peaks than FFT.
+\item \textbf{MUSIC:} Exploits eigendecomposition $\hat{\mathbf{R}}_{xx} = \mathbf{U}_s\boldsymbol{\Lambda}_s\mathbf{U}_s^H + \mathbf{U}_n\boldsymbol{\Lambda}_n\mathbf{U}_n^H$ to form the super-resolution pseudospectrum
+\begin{equation}
+P_{\text{MUSIC}}(\theta) = \frac{1}{\mathbf{a}_v^H(\theta)\mathbf{U}_n\mathbf{U}_n^H\mathbf{a}_v(\theta)}.
+\end{equation}
+\end{itemize}
+
+\section{Literature Review: From Classical DoA to Generative Array Emulation}
+To position our study within the state of the art, we review six key works spanning three research pillars (summarized in Table~\ref{tab:lit_review}):
+
+\textbf{Pillar I --- Classical and FMCW MIMO DoA:} Salama \cite{salama2025doa} provides a unified mathematical tutorial covering Bartlett, MVDR, MUSIC, ESPRIT, Maximum Likelihood, and sparse recovery for ULAs, establishing clear SNR and snapshot trade-offs. Kurto\u{g}lu and Rahman \cite{kurtoglu2025fmcw} implement an end-to-end 77~GHz FMCW virtual array simulation and verify that MUSIC and Compressed Sensing outperform spatial FFT when separating closely spaced vehicles, though performance remains bounded by the physical $M_t \times M_r$ virtual aperture.
+
+\textbf{Pillar II --- 4D Imaging and Failure-Resilient Sparse Arrays:} Han et al. \cite{han2024survey} and Fan et al. \cite{fan2024survey} survey the industry shift toward 4D imaging mmWave radar (adding elevation via 2D virtual arrays), highlighting the cost and packaging penalties of cascading many MMICs. Addressing real-time constraints, Zheng et al. \cite{zheng2024sparse} propose a deep learning framework with a sparse signal augmentation layer that achieves robust \emph{single-snapshot} ($T=1$) DoA estimation on sparse MIMO virtual arrays even under random antenna element failures.
+
+\textbf{Pillar III --- Neural and Generative Large-Array Emulation:} Rather than adding physical antennas, Ahmed et al. \cite{ahmed2021emulation} pioneer snapshot-based neural array emulation---training a deep network to reconstruct virtual large-array snapshots from a compact physical MIMO array prior to applying MUSIC. However, reconstructing raw complex snapshots wastes model capacity on unobserved noise and introduces phase errors that distort MUSIC peaks. Most recently, Umra, Ahmed, and Sezgin \cite{umra2026diffusion} resolve this limitation via \emph{conditional diffusion large-array emulation}: after coarray compression combines redundant virtual channels, a conditional diffusion model directly generates an idealized large-array MUSIC spatial spectrum, and peak consensus across multiple sampled spectra outperforms both snapshot-reconstruction networks and deterministic predictors using only a small array at inference.
+
+\begin{table*}[!t]
+\centering
+\caption{Comparative Synthesis of Key Literature on 77~GHz MIMO Radar Virtual Arrays and DoA Estimation}
+\label{tab:lit_review}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Study} & \textbf{Pillar} & \textbf{Array / Aperture} & \textbf{DoA Method} & \textbf{Key Contribution} & \textbf{Primary Limitation} \\
+\midrule
+Salama (2025) \cite{salama2025doa} & Classical DoA & Physical ULA & FFT, MVDR, MUSIC, ESPRIT & Unified derivations \& benchmarks & Idealized ULA; no MIMO virtual array \\
+Kurto\u{g}lu (2025) \cite{kurtoglu2025fmcw} & 77 GHz FMCW & Filled Virtual ULA & FFT, MUSIC, CS & End-to-end 77 GHz target separation & Bounded by physical $M_t \times M_r$ aperture \\
+Han et al. (2024) \cite{han2024survey} & 4D Survey & Cascaded 2D MIMO & Survey (FFT to DL) & Hardware-to-perception 4D roadmap & Highlights MMIC cascading cost \\
+Zheng et al. (2024) \cite{zheng2024sparse} & Sparse + DL & Sparse Virtual Array & Deep RSA-DOA ($T=1$) & Single-snapshot \& failure resilience & Fixed within existing sparse span \\
+Ahmed et al. (2021) \cite{ahmed2021emulation} & Neural Emul. & Small $\to$ Large Virtual & DNN Snapshots + MUSIC & Breaks physical aperture limit & Snapshot errors distort MUSIC peaks \\
+Umra et al. (2026) \cite{umra2026diffusion} & Gen. Emul. & Coarray-Compressed & Cond. Diffusion MUSIC & Direct sharp large-array spectrum & Iterative diffusion sampling latency \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Simulation Results and Antenna Performance Analysis}
+All simulations are implemented identically in MATLAB (\texttt{simulations/matlab/}) and Python (\texttt{simulations/python/}) at $f_c = 77\text{ GHz}$ ($\lambda = 3.896\text{ mm}$).
+
+\subsection{Two-Way Pattern Multiplication and Beam Steering}
+Fig.~\ref{fig:pattern_steer} confirms that multiplying the 3-element sparse TX array factor ($d_t = 2\lambda$, grating lobes at $\pm 30^\circ$) by the 4-element RX array factor ($d_r = 0.5\lambda$, exact nulls at $\pm 30^\circ$) completely suppresses transmit grating lobes and produces a clean 12-element virtual ULA pattern with HPBW $= 8.4^\circ$ and $-13.2\text{ dB}$ first sidelobes. Applying progressive phase weights cleanly steers the virtual main beam to $\theta_0 = 20^\circ$ (see polar plot in Fig.~\ref{fig:polar}).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig01_mimo_pattern_and_steering.png}
+\caption{77~GHz 3-TX $\times$ 4-RX virtual array factors: (a) RX nulls cancel TX grating lobes via two-way pattern multiplication; (b) electronic beam steering to $\theta_0 = 20^\circ$.}
+\label{fig:pattern_steer}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.72\columnwidth]{fig02_polar_radiation_pattern.png}
+\caption{Polar radiation pattern of the synthesized 12-element 77~GHz virtual ULA at boresight ($\theta_0 = 0^\circ$) and steered to $\theta_0 = 20^\circ$.}
+\label{fig:polar}
+\end{figure}
+
+\subsection{Aperture Scaling and Amplitude Tapering Trade-Offs}
+Fig.~\ref{fig:sweep}(a) and Table~\ref{tab:sim_metrics} quantify how scaling virtual elements from $N_v = 4 \to 12 \to 32 \to 64$ narrows the 3~dB beamwidth from $26.2^\circ$ down to $1.5^\circ$ (sufficient for highway lane separation at $130\text{ m}$). Fig.~\ref{fig:sweep}(b) demonstrates the classic antenna beamwidth-vs.-sidelobe trade-off on a 16-element virtual ULA: uniform weights achieve the narrowest main lobe ($6.3^\circ$) but suffer high $-13.2\text{ dB}$ sidelobes (risking false ghost detections from strong nearby trucks), whereas Dolph--Chebyshev tapering achieves optimal equiripple $-30.0\text{ dB}$ sidelobes with only moderate beam broadening ($7.9^\circ$), outperforming Hann tapering ($11.0^\circ$ for $-31.5\text{ dB}$ SLL).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig03_aperture_sweep_and_tapering.png}
+\caption{Parameter sweeps at 77~GHz: (a) virtual aperture scaling ($N_v = 4, 12, 32, 64$); (b) Uniform vs. Dolph--Chebyshev ($-30\text{ dB}$) vs. Hann amplitude tapering on $N_v = 16$.}
+\label{fig:sweep}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Simulated 77 GHz Virtual Array Performance Summary ($d = \lambda/2 = 1.95\text{ mm}$)}
+\label{tab:sim_metrics}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Configuration} & \textbf{Aperture $L_v$} & \textbf{HPBW (3 dB)} & \textbf{Peak SLL} \\
+\midrule
+$N_v = 4$ (Uniform) & $5.8\text{ mm}$ & $26.2^\circ$ & $-11.3\text{ dB}$ \\
+$N_v = 12$ (3T4R, Uniform) & $21.4\text{ mm}$ & $8.4^\circ$ & $-13.1\text{ dB}$ \\
+$N_v = 32$ (Uniform) & $60.4\text{ mm}$ & $3.1^\circ$ & $-13.2\text{ dB}$ \\
+$N_v = 64$ (Uniform) & $122.7\text{ mm}$ & $1.5^\circ$ & $-13.3\text{ dB}$ \\
+\midrule
+$N_v = 16$ Uniform & $29.2\text{ mm}$ & $6.3^\circ$ & $-13.2\text{ dB}$ \\
+$N_v = 16$ Chebyshev ($-30\text{ dB}$) & $29.2\text{ mm}$ & $7.9^\circ$ & $-30.0\text{ dB}$ \\
+$N_v = 16$ Hann & $29.2\text{ mm}$ & $11.0^\circ$ & $-31.5\text{ dB}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Failure Case (Grating Lobes) and 2D 4D-Radar Pattern}
+Fig.~\ref{fig:failure}(a) illustrates the critical spatial-aliasing failure mode when virtual element spacing violates $d \le \lambda/2$ while steered to $20^\circ$: at $d = 0.75\lambda$, a full-gain grating lobe enters the visible region at $-82^\circ$; at $d = 1.2\lambda$, a ghost lobe appears at $-29^\circ$, creating hazardous false-vehicle detections in ADAS. Fig.~\ref{fig:failure}(b) extends the analysis to a 2D planar $8 \times 4$ (32-element) 4D imaging radar virtual array steered to $(\theta_0, \phi_0) = (15^\circ, -5^\circ)$, resolving both azimuth and elevation simultaneously.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig04_grating_lobes_and_2d_pattern.png}
+\caption{(a) Grating-lobe failure when $d > \lambda/2$ at $\theta_0 = 20^\circ$; (b) 2D azimuth--elevation radiation pattern of a 32-element ($8\times 4$) 4D imaging radar virtual array.}
+\label{fig:failure}
+\end{figure}
+
+\subsection{DoA Separation of Closely Spaced Vehicles}
+Fig.~\ref{fig:doa}(a) evaluates the 12-element virtual ULA observing two closely spaced vehicles at $\theta_1 = 8^\circ$ and $\theta_2 = 14^\circ$ ($\Delta\theta = 6^\circ$, below the $8.4^\circ$ Rayleigh limit, SNR $= 15\text{ dB}$, $T = 100$ snapshots). Classical Bartlett/FFT merges both vehicles into a single blurred peak near $11^\circ$, Capon/MVDR begins separating them, and MUSIC cleanly resolves both angles with sharp spectral peaks. Monte Carlo evaluation in Fig.~\ref{fig:doa}(b) confirms that MUSIC achieves $0.064^\circ$ RMSE at $10\text{ dB}$ SNR and $0.041^\circ$ at $15\text{ dB}$ SNR, closely tracking the Cram\'er--Rao Lower Bound (CRLB) above $0\text{ dB}$ while illustrating the low-SNR breakdown ($-5\text{ dB}$) that motivates generative array emulation \cite{umra2026diffusion}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig05_doa_algorithms_and_rmse.png}
+\caption{(a) Spatial spectra comparing Bartlett/FFT, MVDR, and MUSIC for two vehicles at $8^\circ$ and $14^\circ$; (b) Monte Carlo MUSIC RMSE vs. SNR against the theoretical CRLB.}
+\label{fig:doa}
+\end{figure}
+
+\section{Conclusion}
+This work connected first-principles antenna array theory to modern 77~GHz automotive MIMO radar perception. By synthesizing $M_t \times M_r$ virtual apertures via orthogonal waveforms and two-way pattern multiplication, compact radar front-ends cancel transmit grating lobes and drastically reduce physical RF chain count. Our MATLAB/Python simulations quantified the governing trade-offs across virtual aperture scaling ($26.2^\circ \to 1.5^\circ$ HPBW), Dolph--Chebyshev sidelobe suppression ($-30\text{ dB}$ SLL at $7.9^\circ$ HPBW), $d > \lambda/2$ grating-lobe failure, and super-resolution MUSIC DoA estimation ($0.041^\circ$ RMSE at 15~dB SNR). Finally, our literature synthesis highlights how combining compact MIMO virtual arrays with failure-resilient single-snapshot learning and conditional-diffusion spectrum emulation defines the next frontier for cost-effective 4D autonomous driving perception.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
